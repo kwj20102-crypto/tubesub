@@ -1,0 +1,219 @@
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>TubeSub Studio - 유튜브 번역 · 자막 · 리스닝 스튜디오</title>
+<!-- ... existing code ... -->
+      <!-- URL Input & Recent Dropdown -->
+      <div class="flex-1 min-w-[260px] max-w-3xl flex flex-wrap sm:flex-nowrap items-center gap-2 order-3 lg:order-2 w-full lg:w-auto">
+        <form id="urlForm" action="javascript:void(0)" class="flex-1 flex items-center gap-1.5 min-w-[240px]">
+          <div class="relative flex-1">
+            <i class="fa-brands fa-youtube text-rose-500 absolute left-3 top-1/2 -translate-y-1/2 text-sm"></i>
+            <input
+              type="text"
+              id="youtubeUrlInput"
+              placeholder="유튜브 영상 링크를 붙여넣으세요 (youtube.com, youtu.be, shorts, live 지원)"
+              class="w-full pl-9 pr-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 transition"
+            />
+          </div>
+          <select
+            id="targetLangSelect"
+            title="번역 대상 언어"
+            class="px-2.5 py-2 bg-studio-card border border-studio-border rounded-xl text-xs font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 cursor-pointer shrink-0"
+          >
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="zh">中文</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+          </select>
+          <button
+            type="submit"
+            class="px-3.5 sm:px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-1.5 shrink-0 shadow-md shadow-indigo-600/20"
+          >
+            <i class="fa-solid fa-play text-[10px]"></i>
+            <span>영상 불러오기</span>
+          </button>
+        </form>
+
+        <!-- Quick Sample Button -->
+        <button
+          type="button"
+          id="quickSampleBtn"
+          class="px-2.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shrink-0"
+          title="샘플 TED 영상 불러오기"
+        >
+          <i class="fa-solid fa-bolt text-emerald-400"></i>
+          <span class="hidden sm:inline">샘플</span>
+        </button>
+
+        <!-- Local Video File Upload Button -->
+        <label
+          class="cursor-pointer px-2.5 sm:px-3 py-2 bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shrink-0"
+          title="내 컴퓨터의 영상 파일(.mp4, .webm, .mov, .m4v) 열기"
+        >
+          <i class="fa-solid fa-folder-open text-violet-400"></i>
+          <span class="hidden sm:inline">내 영상 파일 열기</span>
+          <input type="file" id="localVideoInput" accept="video/*,.mp4,.webm,.mov,.m4v" class="hidden" />
+        </label>
+<!-- ... existing code ... -->
+      <!-- Workspace Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-1.5 bg-studio-bg border-b border-studio-border shrink-0">
+        <button type="button" data-tab="transcript" class="workspace-tab py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-list-ul"></i>
+          <span>자막 목록/편집 (<span id="cueCountTab">0</span>)</span>
+        </button>
+        <button type="button" data-tab="bulk" class="workspace-tab py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>일괄 번역/붙여넣기</span>
+        </button>
+        <button type="button" data-tab="vocab" class="workspace-tab py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-sliders"></i>
+          <span>파일/설정 (<span id="vocabCountTab">0</span>)</span>
+        </button>
+      </div>
+<!-- ... existing code ... -->
+      <!-- ===== TAB 3: FILE, SETTINGS & VOCABULARY ===== -->
+      <div id="tab-vocab" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- File & GitHub Pages Settings Card -->
+        <div class="p-3 border-b border-studio-border bg-studio-card/60 space-y-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="cursor-pointer px-2.5 py-1.5 bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-200 text-[11px] font-semibold rounded-lg transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-import"></i> .SRT/.VTT 가져오기
+              <input type="file" id="tabImportFileInput" accept=".srt,.vtt,.json" class="hidden" />
+            </label>
+            <button type="button" id="tabExportSrtBtn" class="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold rounded-lg transition flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i> .SRT 내보내기
+            </button>
+            <button type="button" id="clearAllCuesBtn" class="px-2.5 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 text-[11px] font-semibold rounded-lg transition flex items-center gap-1.5">
+              <i class="fa-regular fa-trash-can"></i> 자막 비우기
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="openDeployGuideBtn" class="text-[11px] text-indigo-300 hover:text-indigo-200 font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-brands fa-github"></i> 깃허브 페이지에 올리는 법 (index.html)
+            </button>
+            <span class="text-[10px] text-slate-500">자동 저장 켜짐</span>
+          </div>
+        </div>
+
+        <!-- Quick Add Vocab Form -->
+        <form id="vocabForm" action="javascript:void(0)" class="p-3 border-b border-studio-border bg-studio-panel space-y-2 shrink-0">
+<!-- ... existing code ... -->
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- ==================== GITHUB PAGES DEPLOY GUIDE MODAL ==================== -->
+  <div id="deployGuideModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-brands fa-github text-indigo-400"></i> 깃허브 페이지에 올리는 법
+        </h3>
+        <button type="button" id="closeDeployGuideBtn" class="w-7 h-7 rounded-lg hover:bg-studio-hover text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ol class="p-5 space-y-2.5 text-xs text-slate-300 list-decimal list-inside leading-relaxed">
+        <li>이 파일 이름을 <code class="px-1.5 py-0.5 rounded bg-studio-bg text-indigo-300 font-mono">index.html</code>로 저장합니다.</li>
+        <li>GitHub에서 새 Public 저장소(Repository)를 만들고 <code class="px-1.5 py-0.5 rounded bg-studio-bg text-indigo-300 font-mono">index.html</code>을 업로드합니다.</li>
+        <li><strong>Settings → Pages</strong> 메뉴로 이동해 Branch를 <code class="px-1.5 py-0.5 rounded bg-studio-bg text-indigo-300 font-mono">main</code> / <code class="px-1.5 py-0.5 rounded bg-studio-bg text-indigo-300 font-mono">/ (root)</code>로 선택하고 <strong>Save</strong>를 누릅니다.</li>
+        <li>1~2분 후 생성되는 <code class="px-1.5 py-0.5 rounded bg-studio-bg text-emerald-300 font-mono">https://아이디.github.io/저장소명/</code> 주소로 접속하면 YouTube 오류 153 없이 정상 재생됩니다!</li>
+      </ol>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+      settings: {
+        mode: 'dual',      // dual | ko | orig | off
+        fontSize: 20,      // px
+        bgOpacity: 78,     // 0 ~ 100
+        position: 'bottom', // bottom | top
+        targetLang: 'ko'
+      },
+<!-- ... existing code ... -->
+      document.getElementById('urlForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = extractYouTubeId(document.getElementById('youtubeUrlInput').value);
+        if (!id) {
+          showToast('올바른 YouTube 링크나 11자리 영상 ID를 입력해 주세요.', 'error');
+          return;
+        }
+        loadVideo(id);
+      });
+
+      // Quick sample button & target language persistence
+      document.getElementById('quickSampleBtn').addEventListener('click', () => {
+        document.getElementById('youtubeUrlInput').value = `https://www.youtube.com/watch?v=${DEFAULT_VIDEO_ID}`;
+        loadVideo(DEFAULT_VIDEO_ID);
+      });
+      const targetLangEl = document.getElementById('targetLangSelect');
+      if (targetLangEl) {
+        targetLangEl.value = state.settings.targetLang || 'ko';
+        targetLangEl.addEventListener('change', e => {
+          state.settings.targetLang = e.target.value;
+          saveSettings();
+          showToast(`번역 대상 언어: ${e.target.options[e.target.selectedIndex].text}`, 'info');
+        });
+      }
+
+      // Local video file inputs (header + fallback/demo cards)
+<!-- ... existing code ... -->
+      document.getElementById('importFileInput').addEventListener('change', handleImportFile);
+      document.getElementById('tabImportFileInput')?.addEventListener('change', handleImportFile);
+      document.getElementById('tabExportSrtBtn')?.addEventListener('click', () => handleExport('srt-dual'));
+      document.getElementById('clearAllCuesBtn')?.addEventListener('click', () => {
+        state.cues = [];
+        state.selectedCueId = null;
+        state.activeCueId = null;
+        saveCues();
+        renderCueList();
+        syncTick();
+        showToast('모든 자막을 비웠습니다.', 'info');
+      });
+
+      // GitHub Pages deploy guide modal
+      const deployModal = document.getElementById('deployGuideModal');
+      document.getElementById('openDeployGuideBtn')?.addEventListener('click', () => deployModal.classList.remove('hidden'));
+      document.getElementById('closeDeployGuideBtn')?.addEventListener('click', () => deployModal.classList.add('hidden'));
+      deployModal?.addEventListener('click', e => { if (e.target === deployModal) deployModal.classList.add('hidden'); });
+
+      // Dropdown menus & workspace tabs
+      const recentBtn = document.getElementById('recentMenuBtn');
+      const recentDrop = document.getElementById('recentMenuDropdown');
+      const exportBtn = document.getElementById('exportMenuBtn');
+      const exportDrop = document.getElementById('exportMenuDropdown');
+      recentBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        exportDrop.classList.add('hidden');
+        recentDrop.classList.toggle('hidden');
+      });
+      exportBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        recentDrop.classList.add('hidden');
+        exportDrop.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.workspace-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Shortcuts modal
+      // Prevent accidental same-frame navigation inside standalone Canvas preview
+      document.addEventListener('click', e => {
+        const anchor = e.target.closest('a[href]');
+        if (!anchor) return;
+        const href = anchor.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) {
+          e.preventDefault();
+          return;
+        }
+        if (/^https?:\/\//i.test(href)) {
+          e.preventDefault();
+          const opened = window.open(href, '_blank', 'noopener,noreferrer');
+          if (!opened) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(href).catch(() => {});
+            }
+            showToast('미리보기 환경에서는 외부 이동이 제한됩니다. 링크를 복사했습니다.', 'info');
+          }
+        }
+      });
